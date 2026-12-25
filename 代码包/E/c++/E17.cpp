@@ -1,35 +1,34 @@
 #include <iostream>
 #include <cstring>
 #include <algorithm>
+#include <vector>
 using namespace std;
 
-const int N=6010;
-int head[N],to[N],ne[N],idx;
-void add(int a,int b){
-  to[++idx]=b,ne[idx]=head[a],head[a]=idx;
-}
-int n,w[N],fa[N];
-int f[N][2]; //0不选,1选
+int n;
 
-void dfs(int u){
-  f[u][1]=w[u];
-  for(int i=head[u];i;i=ne[i]){
-    int v=to[i];
-    dfs(v);
-    f[u][0]+=max(f[v][0],f[v][1]);
-    f[u][1]+=f[v][0];
-  }
-}
 int main(){
-  cin>>n;
-  for(int i=1;i<=n;i++) cin>>w[i];
-  for(int i=0,a,b;i<n-1;i++){
-    cin>>a>>b;
-    add(b,a);
-    fa[a]=true;
+  scanf("%d",&n);
+  vector<int> a,s;
+  vector<vector<int>> f,g;
+  a.assign(2 * n + 1, 0);
+  s.assign(2 * n + 1, 0);
+  f.assign(2 * n + 1, vector<int>(2 * n + 1, 0x3f3f3f3f)); //最小得分
+  g.assign(2 * n + 1, vector<int>(2 * n + 1, -0x3f3f3f3f)); //最大得分
+  for(int i=1; i<=n; i++)scanf("%d",&a[i]), a[i+n]=a[i];
+  for(int i=1; i<=2*n; i++)s[i]=s[i-1]+a[i], g[i][i]=0, f[i][i]=0;
+
+  int minv=1e9, maxv=-1e9;
+  for(int len=2; len<=n; len++){            //区间长度
+    for(int i=1,j; (j=i+len-1)<=2*n; i++){  //区间起点
+      for(int k=i; k<j; k++){               //区间分割点
+        f[i][j]=min(f[i][j],f[i][k]+f[k+1][j]+s[j]-s[i-1]);
+        g[i][j]=max(g[i][j],g[i][k]+g[k+1][j]+s[j]-s[i-1]);
+      }
+    }
   }
-  int root=1;
-  while(fa[root]) root++;
-  dfs(root);
-  cout<<max(f[root][0],f[root][1]);
+  for(int i=1; i<=n; i++){
+    minv=min(minv,f[i][i+n-1]);
+    maxv=max(maxv,g[i][i+n-1]);
+  }
+  printf("%d\n%d\n",minv,maxv);
 }

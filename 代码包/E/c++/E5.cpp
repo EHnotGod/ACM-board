@@ -1,56 +1,25 @@
-#include <cstring>
+// 优化决策+优化空间
 #include <iostream>
+#include <cstring>
+#include <algorithm>
+#include <vector>
+using namespace std;
 
-char a[200] = "ADABBC";
-char b[200] = "DBPCA";
-int f[200][200];
-int p[200][200];
-int m, n;
-void LCS() {
-    int i, j;
-    m = strlen(a);
-    n = strlen(b);
-    for (i = 1; i <= m; i++) {
-        for (j = 1; j <= n; j++) {
-            if (a[i-1] == b[j-1]) {
-                f[i][j] = f[i-1][j-1] + 1;
-                p[i][j] = 1; // 左上方
-            } else if (f[i][j-1] > f[i-1][j]) {
-                f[i][j] = f[i][j-1];
-                p[i][j] = 2; // 左边
-            } else {
-                f[i][j] = f[i-1][j];
-                p[i][j] = 3; // 上边
-            }
-        }
-    }
-    cout << f[m][n] << '\n';
-}
+int n, m;
 
-void getLCS() {
-    int i, j, k;
-    char s[200];
-    i = m;
-    j = n;
-    k = f[m][n];
-    while (i > 0 && j > 0) {
-        if (p[i][j] == 1) {
-            s[k-1] = a[i-1];
-            i--;
-            j--;
-            k--;
-        } else if (p[i][j] == 2) {
-            j--;
-        } else {
-            i--;
-        }
-    }
-    for (i = 0; i < f[m][n]; i++) {
-        cout << s[i];
-    }
-}
-int main() {
-    LCS();
-    getLCS();
-    return 0;
+int main(){
+  scanf("%d%d",&n,&m);
+  vector<int> v,w;
+  v.assign(n + 1, 0);
+  w.assign(n + 1, 0);
+  vector<long long> f;
+  f.assign(m + 1, 0);
+  for(int i=1; i<=n; i++)
+    scanf("%d%d",&v[i],&w[i]);  //费用，价值
+
+  for(int i=1; i<=n; i++)       //枚举物品
+    for(int j=v[i]; j<=m; j++)  //枚举体积
+      f[j]=max(f[j],f[j-v[i]]+w[i]);
+
+  printf("%lld\n",f[m]);
 }

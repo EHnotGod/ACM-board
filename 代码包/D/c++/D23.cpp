@@ -1,64 +1,55 @@
-// Luogu P3381 【模板】最小费用最大流
-#include <iostream>
-#include <cstring>
-#include <algorithm>
-#include <queue>
+// 2-SAT+tarjan O(n+m)
+#include<bits/stdc++.h>
 using namespace std;
 
-const int N=5010,M=100010,INF=1e8;
-int n,m,S,T;
-struct edge{int v,c,w,ne;}e[M];
-int h[N],idx=1;//从2,3开始配对
-int d[N],mf[N],pre[N],vis[N];
-int flow,cost;
+int n,m;
+vector<vector<int>> g;
+vector<int> dfn,low,stk,scc;
+int tim,cnt;
 
-void add(int a,int b,int c,int d){
-  e[++idx]={b,c,d,h[a]};
-  h[a]=idx;
+void add(int a,int b){
+  g[a].push_back(b);
 }
-bool spfa(){
-  memset(d,0x3f,sizeof d);
-  memset(mf,0,sizeof mf);
-  queue<int> q; q.push(S);
-  d[S]=0, mf[S]=INF, vis[S]=1;
-  while(q.size()){
-    int u=q.front(); q.pop();
-    vis[u]=0;
-    for(int i=h[u];i;i=e[i].ne){
-      int v=e[i].v,c=e[i].c,w=e[i].w;
-      if(d[v]>d[u]+w && c){
-        d[v]=d[u]+w; //最短路
-        pre[v]=i;
-        mf[v]=min(mf[u],c);
-        if(!vis[v]){
-          q.push(v); vis[v]=1;
-        }
-      }
+void tarjan(int x){
+  dfn[x]=low[x]=++tim;
+  stk.push_back(x);
+  for(int y:g[x]){
+    if(!dfn[y]){
+      tarjan(y);
+      low[x]=min(low[x],low[y]);
     }
+    else if(!scc[y]) low[x]=min(low[x],dfn[y]);
   }
-  return mf[T]>0;
-}
-void EK(){
-  while(spfa()){
-    for(int v=T;v!=S;){
-      int i=pre[v];
-      e[i].c-=mf[T];
-      e[i^1].c+=mf[T];
-      v=e[i^1].v;
-    }
-    flow+=mf[T]; //累加可行流
-    cost+=mf[T]*d[T];//累加费用
+  if(low[x]==dfn[x]){
+    ++cnt;
+    int y;
+    do{
+      y=stk.back();
+      stk.pop_back();
+      scc[y]=cnt;
+    }while(y!=x);
   }
 }
 int main(){
-  scanf("%d%d%d%d",&n,&m,&S,&T);
-  int a,b,c,d;
-  while(m --){
-    scanf("%d%d%d%d",&a,&b,&c,&d);
-    add(a,b,c,d);
-    add(b,a,0,-d);
+  scanf("%d%d",&n,&m);
+  g.resize(2*n+1);
+  dfn.resize(2*n+1);
+  low.resize(2*n+1);
+  scc.resize(2*n+1);
+  stk.reserve(2*n);
+  for(int i,a,j,b;m--;){
+    scanf("%d%d%d%d",&i,&a,&j,&b);
+    int xi=i+(a?0:n),xj=j+(b?0:n); //i表示真，i+n表示假
+    int xi_neg=i+(a?n:0),xj_neg=j+(b?n:0);
+    add(xi_neg,xj);
+    add(xj_neg,xi);
   }
-  EK();
-  printf("%d %d\n",flow,cost);
+  for(int i=1;i<=2*n;i++)if(!dfn[i]) tarjan(i);
+  for(int i=1;i<=n;i++)if(scc[i]==scc[i+n]){
+    puts("IMPOSSIBLE");
+    return 0;
+  }
+  puts("POSSIBLE");
+  for(int i=1;i<=n;i++)printf("%d ",scc[i]<scc[i+n]);
   return 0;
 }

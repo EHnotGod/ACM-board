@@ -1,27 +1,32 @@
-#include <iostream>
+#include<bits/stdc++.h>
 using namespace std;
 
-int f[1010];
+int n,m;
 
 int main(){
-  int n, m, v, w, s;
-  scanf("%d %d", &n, &m);
-  for(int i=1; i<=n; i++){  //枚举物品种类
-    scanf("%d%d%d",&v,&w,&s);
-    if(s!=0){               //01背包或多重背包
-      if(s==-1) s=1;
-      int num=min(s,m/v);
-      for(int k=1; num>0; k<<=1){
-        if(k>num) k=num;
-        num-=k;
-        for(int j=m; j>=v*k; j--)
-          f[j]=max(f[j],f[j-v*k]+w*k);
-      }
-    }
-    else{                   //完全背包
-      for(int j=v; j<=m; j++)
-        f[j]=max(f[j],f[j-v]+w);
+  cin>>n>>m;
+  vector<int> v,w,path;
+  vector<vector<int>> f;
+  v.assign(n + 1, 0);
+  w.assign(n + 1, 0);
+  path.assign(n + 1, 0);
+  f.assign(n + 2, vector<int>(m + 1, 0));
+  for(int i=1;i<=n;i++)cin>>v[i]>>w[i];
+
+  for(int i=n;i>=1;i--){
+    for(int j=0;j<=m;j++){
+      f[i][j]=f[i+1][j];
+      if(j>=v[i])f[i][j]=max(f[i][j],f[i+1][j-v[i]]+w[i]);
     }
   }
-  printf("%d\n", f[m]);
+
+  int j=m,cnt=0;
+  for(int i=1;i<=n;i++){
+    if(j>=v[i]&&f[i][j]==f[i+1][j-v[i]]+w[i]){
+      path[++cnt]=i;
+      j-=v[i];
+    }
+  }
+  cout<<cnt<<endl;
+  for(int i=1;i<=cnt;i++) cout<<path[i]<<" ";
 }

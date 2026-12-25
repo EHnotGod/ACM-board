@@ -1,28 +1,46 @@
-#include <iostream>
-#include <cstring>
-#include <algorithm>
+#include <vector>
+#include<iostream>
+#include<cstdio>
+#include<algorithm>
 using namespace std;
 
-typedef long long LL;
-LL a[200005];
-LL s1,s2,ans;
-//s1:算术和, s2:异或和, ans:方案数
+struct line{    //线段
+  int l,r;
+  bool operator<(const line &t) const{
+    return l<t.l;
+  }
+};
+int n,st,ed,sum;
+//a[] 存储每条线段的起点,终点
+//st  存储合并区间的起点
+//ed  存储合并区间的终点
+//sum 存储合并区间的长度
 
 int main(){
-  int n; cin>>n;
-  for(int i=1; i<=n; i++) cin>>a[i];
+  scanf("%d",&n);
+  vector<line> a(n+1);
+  for(int i=1;i<=n;i++)
+    cin>>a[i].l>>a[i].r;
+  sort(a.begin()+1,a.end()); //按起点排序
 
-  for(int i=1,j=0; i<=n; ){  //i<=j
-    while(j+1<=n&&s1+a[j+1]==(s2^a[j+1])){ //预判
-      j++;
-      s1+=a[j];
-      s2^=a[j];
+  st=a[1].l; ed=a[1].r;
+  sum+=a[1].r-a[1].l;
+  for(int i=2; i<=n; i++){
+    if(a[i].l<=ed){
+      if(a[i].r<ed) //覆盖
+        continue;
+      else {        //重叠
+        st=ed;
+        ed=a[i].r;
+        sum+=ed-st;
+      }
     }
-    ans+=j-i+1;
-    s1-=a[i];
-    s2^=a[i];
-    i++;
+    else{           //相离
+      st=a[i].l;
+      ed=a[i].r;
+      sum+=ed-st;
+    }
   }
-  cout<<ans<<endl;
+  cout<<sum<<endl;
   return 0;
 }

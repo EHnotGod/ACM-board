@@ -1,37 +1,53 @@
+// 迭代版 1.5s
 #include <iostream>
 #include <cstring>
 #include <algorithm>
+#include <cmath>
+#define LL long long
+#include <vector>
 using namespace std;
+const int g=3,P=998244353;
+int n,m,gi,ni;
+vector<int> R;
+vector<LL> A,B;
 
-typedef __int128 LL;
-const int N = 100005;
-LL n, m[N], r[N];
-
-LL exgcd(LL a,LL b,LL &x,LL &y){
-  if(b==0){x=1, y=0; return a;}
-  LL d, x1, y1;
-  d = exgcd(b, a%b, x1, y1);
-  x = y1, y = x1-a/b*y1;
-  return d;
+LL qpow(LL a,LL b){
+  LL ans=1;
+  for(;b; a=a*a%P,b>>=1)
+    if(b&1) ans=ans*a%P;
+  return ans;
 }
-LL EXCRT(LL m[], LL r[]){
-  LL m1, m2, r1, r2, p, q;
-  m1 = m[1], r1 = r[1];
-  for(int i=2; i<=n; i++){
-    m2 = m[i], r2 = r[i];
-    LL d = exgcd(m1,m2,p,q);
-    if((r2-r1)%d){return -1;}
-    p=p*(r2-r1)/d; //特解
-    p=(p%(m2/d)+m2/d)%(m2/d);
-    r1 = m1*p+r1;
-    m1 = m1*m2/d;
+void NTT(vector<LL>& A,int n,int op){
+  for(int i=0; i<n; ++i)
+    R[i]=R[i/2]/2+((i&1)?n/2:0);
+  for(int i=0; i<n; ++i)
+    if(i<R[i]) swap(A[i],A[R[i]]);
+  for(int i=2; i<=n; i<<=1){
+    LL g1=qpow(op==1?g:gi,(P-1)/i);
+    for(int j=0; j<n; j+=i){
+      LL gk=1;
+      for(int k=j; k<j+i/2; ++k){
+        LL x=A[k], y=gk*A[k+i/2]%P;
+        A[k]=(x+y)%P;A[k+i/2]=(x-y+P)%P;
+        gk=gk*g1%P;
+      }
+    }
   }
-  return (r1%m1+m1)%m1;
 }
 int main(){
-  scanf("%lld", &n);
-  for(int i = 1; i <= n; ++i)
-    scanf("%lld%lld", m+i, r+i);
-  printf("%lld\n",EXCRT(m,r));
-  return 0;
+  scanf("%d%d",&n,&m);
+  int degree=n+m,limit=1;
+  while(limit<=degree) limit<<=1;
+  R.assign(limit,0);
+  A.assign(limit,0);
+  B.assign(limit,0);
+  for(int i=0;i<=n;++i)scanf("%lld",&A[i]);
+  for(int i=0;i<=m;++i)scanf("%lld",&B[i]);
+  m=degree; n=limit;
+  gi=qpow(g,P-2); ni=qpow(n,P-2);
+  NTT(A,n,1); NTT(B,n,1);
+  for(int i=0;i<n;++i)A[i]=A[i]*B[i]%P;
+  NTT(A,n,-1);
+  for(int i=0;i<=m;++i)
+    printf("%lld ",A[i]*ni%P);
 }

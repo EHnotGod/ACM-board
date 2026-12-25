@@ -1,31 +1,36 @@
 #include <iostream>
-#include <deque>
+#include <algorithm>
+#include <vector>
+#include <array>
 using namespace std;
 
-const int N=1000010;
-int a[N];
-deque<int> q;
+int n;
+vector<vector<int>> e;
+vector<int> w,fa;
+vector<array<int, 2>> f; //0不选,1选
 
+void dfs(int u){
+  f[u][1]=w[u];
+  for(int v:e[u]){
+    dfs(v);
+    f[u][0]+=max(f[v][0],f[v][1]);
+    f[u][1]+=f[v][0];
+  }
+}
 int main(){
-  int n, k; scanf("%d%d", &n, &k);
-  for(int i=1; i<=n; i++) scanf("%d", &a[i]);
-
-  // 维护窗口最小值
-  q.clear();                              //清空队列
-  for(int i=1; i<=n; i++){                //枚举序列
-    while(!q.empty() && a[q.back()]>=a[i]) q.pop_back(); //队尾出队(队列不空且新元素更优)
-    q.push_back(i);                       //队尾入队(存储下标 方便判断队头出队)
-    while(q.front()<i-k+1) q.pop_front(); //队头出队(队头元素滑出窗口)
-    if(i>=k) printf("%d ",a[q.front()]);  //使用最值
+  cin>>n;
+  e.assign(n + 1, vector<int>());
+  w.assign(n + 1, 0);
+  fa.assign(n + 1, 0);
+  f.assign(n + 1, array<int, 2>{0, 0});
+  for(int i=1;i<=n;i++) cin>>w[i];
+  for(int i=0,a,b;i<n-1;i++){
+    cin>>a>>b;
+    e[b].push_back(a);
+    fa[a]=true;
   }
-  puts("");
-
-  // 维护窗口最大值
-  q.clear();
-  for(int i=1; i<=n; i++){
-    while(!q.empty() && a[q.back()]<=a[i]) q.pop_back();
-    q.push_back(i);
-    while(q.front()<i-k+1) q.pop_front();
-    if(i>=k) printf("%d ",a[q.front()]);
-  }
+  int root=1;
+  while(fa[root]) root++;
+  dfs(root);
+  cout<<max(f[root][0],f[root][1]);
 }

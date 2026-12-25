@@ -1,38 +1,21 @@
 #include <iostream>
+#include <cstring>
+#include <algorithm>
 using namespace std;
 
-const int N = 1000010;
-int p[N], vis[N], cnt;
-//g[i]表示i的最小质因子的1+p^1+...+p^k
-int g[N], f[N];//f[i]表示i的约数和
-
-void get_f(int n){ //筛法求约数和
-  g[1] = f[1] = 1;
-  for(int i=2; i<=n; i++){
-    if(!vis[i]){
-      p[++cnt] = i;
-      g[i] = f[i] = i+1;
-    }
-    for(int j=1; i*p[j]<=n; j++){
-      int m = i*p[j];
-      vis[m] = 1;
-      if(i%p[j] == 0){
-        g[m] = g[i]*p[j]+1;
-        f[m] = f[i]/g[i]*g[m];
-        break;
-      }
-      else{
-        g[m] = p[j]+1;
-        f[m] = f[i]*g[m];
-      }
-    }
-  }
+int exgcd(int a,int b,int &x,int &y){
+  if(b == 0){x = 1, y = 0; return a;}
+  int x1, y1, d;
+  d = exgcd(b, a%b, x1, y1);
+  x = y1, y = x1-a/b*y1;
+  return d;
 }
 int main(){
-  int n;
-  cin >> n;
-  get_f(n);
-  for(int i=1; i<=n; i++)
-    printf("%d\n",f[i]);
+  int a, b, m, x, y;
+  scanf("%d%d%d", &a, &b, &m);
+  int d = exgcd(a, m, x, y);
+  if(b%d == 0)
+    printf("%lld", 1ll*x*b/d%m);
+  else puts("none");
   return 0;
 }

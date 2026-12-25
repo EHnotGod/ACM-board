@@ -1,21 +1,21 @@
-// 优化决策+优化空间
+//二维费用 01背包
 #include <iostream>
-#include <cstring>
-#include <algorithm>
+#include <vector>
 using namespace std;
 
-const int N=1010;
-int n, m;
-int v[N],w[N],f[N];
+// f[j,k]:前i个物品，体积≤j，重量≤k 的最大价值
 
 int main(){
-  scanf("%d%d",&n,&m);
-  for(int i=1; i<=n; i++)
-    scanf("%d%d",&v[i],&w[i]);  //费用，价值
-
-  for(int i=1; i<=n; i++)       //枚举物品
-    for(int j=v[i]; j<=m; j++)  //枚举体积
-      f[j]=max(f[j],f[j-v[i]]+w[i]);
-
-  printf("%d\n",f[m]);
+  int n, V, W;    //物品 容量 承重
+  int v, w, val;  //体积 重量 价值
+  cin>>n>>V>>W;
+  vector<vector<int>> f;
+  f.assign(V + 1, vector<int>(W + 1, 0));
+  for(int i=1; i<=n; i++){  //物品
+    cin>>v>>w>>val;
+    for(int j=V; j>=v; j--) //体积
+    for(int k=W; k>=w; k--) //重量
+      f[j][k]=max(f[j][k],f[j-v][k-w]+val);
+  }
+  cout<<f[V][W];
 }

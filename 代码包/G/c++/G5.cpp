@@ -1,21 +1,30 @@
 #include <iostream>
 #include <cstring>
 #include <algorithm>
+#include <vector>
 using namespace std;
 
-typedef long long LL;
-LL x,y,ans;
+vector<unsigned char> vis; //划掉合数
+vector<int> prim; //记录质数，第 0 项为空位
 
-LL gcd(LL a, LL b){
-  return b==0 ? a : gcd(b,a%b);
+void get_prim(int n){ //线性筛法
+  for(int i=2; i<=n; i++){
+    if(!vis[i]) prim.push_back(i);
+    for(int j=1; j<static_cast<int>(prim.size())&&1ll*i*prim[j]<=n; j++){
+      vis[i*prim[j]] = 1;
+      if(i%prim[j] == 0) break;
+    }
+  }
 }
 int main(){
-    cin>>x>>y;
-    LL t = x*y;
-    for(LL i=1; i*i<=t; i++)
-        if(t%i==0 && gcd(i,t/i)==x)
-          ans += 2;
-    if(x==y) ans--;
-    cout << ans;
+    int n, q, k;
+    scanf("%d %d", &n, &q);
+    vis.assign(n+1,0);
+    prim.assign(1,0);
+    get_prim(n);
+    while(q--){
+        scanf("%d", &k);
+        printf("%d\n", prim[k]);
+    }
     return 0;
 }

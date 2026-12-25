@@ -1,21 +1,15 @@
 #include <iostream>
-#include <cstring>
-#include <algorithm>
+#include <vector>
 using namespace std;
 
-int exgcd(int a,int b,int &x,int &y){
-  if(b == 0){x = 1, y = 0; return a;}
-  int x1, y1, d;
-  d = exgcd(b, a%b, x1, y1);
-  x = y1, y = x1-a/b*y1;
-  return d;
-}
 int main(){
-  int a, b, m, x, y;
-  scanf("%d%d%d", &a, &b, &m);
-  int d = exgcd(a, m, x, y);
-  if(b%d == 0)
-    printf("%d", 1ll*x*b/d%m);
-  else puts("none");
+  int n;
+  cin >> n;
+  vector<long long> f;
+  f.assign(n+1,0);
+  f[0] = 1;
+  for(int i = 1; i <= n; i++)
+    f[i] = f[i-1]*(4*i-2)/(i+1);
+  cout << f[n] << endl;
   return 0;
 }

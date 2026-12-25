@@ -1,54 +1,40 @@
-#include <iostream>
-#include <cstring>
-#include <algorithm>
-#include <vector>
+#include<bits/stdc++.h>
 using namespace std;
-const int N=100010;
-int n,m,a,b,c;
-vector<int> e[N];
-int dep[N],fa[N],son[N],sz[N],dis[N];
-int top[N];
 
-void dfs1(int u,int father){
-  fa[u]=father,dep[u]=dep[father]+1,sz[u]=1;
-  for(int v:e[u]){
-    if(v==father) continue;
-    dis[v]=dis[u]+1;
-    dfs1(v,u);
-    sz[u]+=sz[v];
-    if(sz[son[u]]<sz[v])son[u]=v;
+int n,m,a,b;
+vector<vector<int>> e;
+vector<int> dfn,low,cut;
+int tim,root;
+
+void tarjan(int x){
+  dfn[x]=low[x]=++tim;
+  int son=0; //x的儿子个数
+  for(int y:e[x]){
+    if(!dfn[y]){ //若y未访问
+      tarjan(y);
+      low[x]=min(low[x],low[y]);
+      if(low[y]>=dfn[x]){
+        son++;
+        if(x!=root||son>1) cut[x]=1;
+      }
+    }
+    else //若y已访问
+      low[x]=min(low[x],dfn[y]); //注:dfn不能换成low
   }
-}
-void dfs2(int u,int t){
-  top[u]=t;
-  if(!son[u]) return;
-  dfs2(son[u],t);
-  for(int v:e[u]){
-    if(v==fa[u]||v==son[u])continue;
-    dfs2(v,v);
-  }
-}
-int lca(int x,int y){
-  while(top[x]!=top[y]){
-    if(dep[top[x]]<dep[top[y]])swap(x,y);
-    x=fa[top[x]];
-  }
-  return dep[x]<dep[y]?x:y;
 }
 int main(){
-  scanf("%d",&n);
-  for(int i=1; i<n; i++){
-    scanf("%d%d",&a,&b);
-    e[a].push_back(b);
+  cin>>n>>m;
+  e.assign(n+1,{});
+  dfn.assign(n+1,0); low.assign(n+1,0); cut.assign(n+1,0);
+  while(m --){
+    cin>>a>>b;
+    e[a].push_back(b),
     e[b].push_back(a);
   }
-  dfs1(1,0);
-  dfs2(1,1);
-  scanf("%d",&m);
-  while(m--){
-    scanf("%d%d",&a,&b);
-    int d=dis[a]+dis[b]-dis[lca(a,b)]*2;
-    printf("%d\n",d);
-  }
-  return 0;
+  for(root=1;root<=n;root++) if(!dfn[root]) tarjan(root);
+
+  int ans=0;
+  for(int i=1;i<=n;i++) if(cut[i]) ans++;
+  cout<<ans<<"\n";
+  for(int i=1;i<=n;i++) if(cut[i]) cout<<i<<" ";
 }

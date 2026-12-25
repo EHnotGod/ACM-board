@@ -1,112 +1,111 @@
+// 洛谷P3373
+#include <cstring>
 #include <iostream>
+#include <algorithm>
+#include <vector>
 using namespace std;
 
-#define ls(x) tr[x].ch[0]
-#define rs(x) tr[x].ch[1]
-const int N=1100010, INF=(1<<30)+1;
-struct node{
-  int ch[2]; //儿
-  int fa; //父
-  int v;  //点权
-  int cnt; //点权次数
-  int siz; //子树大小
-  void init(int p,int v1){
-    fa=p, v=v1;
-    cnt=siz=1;
-  }
-}tr[N];
-int root,tot; //根,节点个数
+#define LL long long
+#define int long long
+#define lc u<<1
+#define rc u<<1|1
+struct SegmentTree{
+  struct Tree{ //线段树节点
+    LL l,r,sum,add,mul;
+  };
+  vector<Tree> tr;
+  LL mod;
 
-void pushup(int x){ //上传
-  tr[x].siz=tr[ls(x)].siz+tr[rs(x)].siz+tr[x].cnt;
-}
-void rotate(int x){ //旋转
-  int y=tr[x].fa, z=tr[y].fa, k=tr[y].ch[1]==x; //y的右儿是x
-  tr[z].ch[tr[z].ch[1]==y]=x, tr[x].fa=z; //z的儿是x,x的父是z
-  tr[y].ch[k]=tr[x].ch[k^1], tr[tr[x].ch[k^1]].fa=y; //y的儿是x的异儿,x的异儿的父是y
-  tr[x].ch[k^1]=y, tr[y].fa=x; //x的异儿是y,y的父是x
-  pushup(y), pushup(x); //自底向上push
-}
-void splay(int x, int k){ //伸展
-  while(tr[x].fa!=k){ //折线转xx,直线转yx
-    int y=tr[x].fa, z=tr[y].fa;
-    if(z!=k) (ls(y)==x)^(ls(z)==y)?rotate(x):rotate(y);
-    rotate(x);
+  SegmentTree(const vector<LL>& w,LL mod):tr(w.size()*4+5),mod(mod){
+    build(1,1,w.size()-1,w);
   }
-  if(!k) root=x; //k=0时,x转到根
-}
-void insert(int v){ //插入
-  int x=root, p=0;
-  //x走到空节点或走到目标点结束
-  while(x&&tr[x].v!=v) p=x,x=tr[x].ch[v>tr[x].v];
-  if(x) tr[x].cnt++; //目标点情况
-  else{ //空节点情况
-    x=++tot;
-    tr[p].ch[v>tr[p].v]=x;
-    tr[x].init(p,v);
+  void change(LL l,LL r,LL k){ change(1,l,r,k); }
+  void change2(LL l,LL r,LL k){ change2(1,l,r,k); }
+  LL query(LL l,LL r){ return query(1,l,r); }
+
+  inline LL len(int u) { return tr[u].r - tr[u].l + 1; }
+
+  void pushup(int u) {
+    tr[u].sum = (tr[lc].sum + tr[rc].sum) % mod;
   }
-  splay(x, 0);
-}
-void find(int v){ //找到v并转到根
-  int x=root;
-  while(tr[x].ch[v>tr[x].v]&&v!=tr[x].v)
-    x=tr[x].ch[v>tr[x].v];
-  splay(x, 0);
-}
-int getpre(int v){ //前驱
-  find(v);
-  int x=root;
-  if(tr[x].v<v) return x;
-  x=ls(x);
-  while(rs(x)) x=rs(x);
-  splay(x, 0);
-  return x;
-}
-int getsuc(int v){ //后继
-  find(v);
-  int x=root;
-  if(tr[x].v>v) return x;
-  x=rs(x);
-  while(ls(x)) x=ls(x);
-  splay(x, 0);
-  return x;
-}
-void del(int v){ //删除
-  int pre=getpre(v);
-  int suc=getsuc(v);
-  splay(pre,0), splay(suc,pre);
-  int del=tr[suc].ch[0];
-  if(tr[del].cnt>1)
-    tr[del].cnt--, splay(del,0);
-  else
-    tr[suc].ch[0]=0, splay(suc,0);
-}
-int getrank(int v){ //排名
-  insert(v);
-  int res=tr[tr[root].ch[0]].siz;
-  del(v);
-  return res;
-}
-int getval(int k){ //数值
-  int x=root;
-  while(true){
-    if(k<=tr[ls(x)].siz) x=ls(x);
-    else if(k<=tr[ls(x)].siz+tr[x].cnt) break;
-    else k-=tr[ls(x)].siz+tr[x].cnt, x=rs(x);
+
+  void apply_mul_add_to_node(int u, LL mulv, LL addv) {
+    mulv %= mod; if (mulv < 0) mulv += mod;
+    addv %= mod; if (addv < 0) addv += mod;
+    tr[u].sum = ( (tr[u].sum * mulv) % mod + (addv * (len(u) % mod)) % mod ) % mod;
+    tr[u].mul = (tr[u].mul * mulv) % mod;
+    tr[u].add = (tr[u].add * mulv + addv) % mod;
   }
-  splay(x, 0);
-  return tr[x].v;
-}
-int main(){
-  insert(-INF);insert(INF); //哨兵
-  int n,op,x; scanf("%d", &n);
-  while(n--){
-    scanf("%d%d", &op, &x);
-    if(op==1) insert(x);
-    else if(op==2) del(x);
-    else if(op==3) printf("%d\n",getrank(x));
-    else if(op==4) printf("%d\n",getval(x+1));
-    else if(op==5) printf("%d\n",tr[getpre(x)].v);
-    else printf("%d\n",tr[getsuc(x)].v);
+
+  void pushdown(int u) {
+    if (tr[u].mul != 1 || tr[u].add != 0) {
+      apply_mul_add_to_node(lc, tr[u].mul, tr[u].add);
+      apply_mul_add_to_node(rc, tr[u].mul, tr[u].add);
+      tr[u].mul = 1;
+      tr[u].add = 0;
+    }
   }
+  void build(LL u,LL l,LL r,const vector<LL>& w){ //建树
+    tr[u]={l,r,(w[l]%mod+mod)%mod,0,1};
+    if(l==r) return;
+    LL m=l+r>>1;
+    build(lc,l,m,w);
+    build(rc,m+1,r,w);
+    pushup(u);
+  }
+  void change(LL u,LL l,LL r,LL k){ //区修
+    if(l<=tr[u].l&&tr[u].r<=r){
+      apply_mul_add_to_node(u, 1, k);
+      return;
+    }
+    LL m=tr[u].l+tr[u].r>>1;
+    pushdown(u);
+    if(l<=m) change(lc,l,r,k);
+    if(r>m) change(rc,l,r,k);
+    pushup(u);
+  }
+  void change2(LL u,LL l,LL r,LL k){ //区修
+    if(l<=tr[u].l&&tr[u].r<=r){
+      apply_mul_add_to_node(u, k, 0);
+      return;
+    }
+    LL m=tr[u].l+tr[u].r>>1;
+    pushdown(u);
+    if(l<=m) change2(lc,l,r,k);
+    if(r>m) change2(rc,l,r,k);
+    pushup(u);
+  }
+  LL query(LL u,LL l,LL r){ //区查
+    if(l<=tr[u].l && tr[u].r<=r) return tr[u].sum % mod;
+    LL m=tr[u].l+tr[u].r>>1;
+    pushdown(u);
+    LL sum=0;
+    if(l<=m) {
+      sum+=query(lc,l,r);
+      sum %= mod;
+    }
+    if(r>m) {
+      sum+=query(rc,l,r);
+      sum %= mod;
+    }
+    return sum;
+  }
+};
+signed main(){
+  LL n,m,op,x,y,k,mod;
+  cin>>n>>m>>mod;
+  vector<LL> w(n + 1);
+  for(int i=1; i<=n; i ++) cin>>w[i];
+  SegmentTree seg(w,mod);
+  while(m--){
+    cin>>op>>x>>y;
+    if(op==3)cout<<seg.query(x,y)<<endl;
+    else if (op == 2){
+      cin>>k;seg.change(x,y,k);
+    }
+    else{
+      cin>>k;seg.change2(x,y,k);
+    }
+  }
+  return 0;
 }

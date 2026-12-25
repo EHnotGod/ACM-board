@@ -1,27 +1,25 @@
-// 二进制分组优化
-#include<iostream>
+// 分组背包，每组最多选一个
+#include <bits/stdc++.h>
 using namespace std;
 
-const int N=100005;
-int n,m,a,b,s;
-int v[N],w[N];
-int f[N];
-
-int main(){
-  cin>>n>>m;
-
-  int cnt=0;
-  for(int i=1;i<=n;i++){
-    cin>>b>>a>>s;
-    for(int j=1;j<=s;j<<=1){
-      v[++cnt]=j*a; w[cnt]=j*b;
-      s-=j;
-    }
-    if(s) v[++cnt]=s*a, w[cnt]=s*b;
+int main() {
+  int V,n;
+  cin >> V >> n;
+  map<int, vector<pair<int,int>>> groups;
+  for (int i=0; i<n; ++i) {
+    int v,w,id;
+    cin >> v >> w >> id;
+    groups[id].push_back({v,w});
   }
-
-  for(int i=1;i<=cnt;i++)
-    for(int j=m;j>=v[i];j--)
-      f[j]=max(f[j],f[j-v[i]]+w[i]);
-  cout<<f[m];
+  vector<vector<long long>> f;
+  f.assign(groups.size()+1, vector<long long>(V+1,0));
+  int i=0;
+  for (const auto &[id, items] : groups) {
+    ++i;
+    f[i]=f[i-1]; //这一组不选物品
+    for (int j=0; j<=V; ++j)
+      for (auto [v,w] : items)
+        if (j>=v) f[i][j]=max(f[i][j],f[i-1][j-v]+w);
+  }
+  cout << f[i][V] << '\n';
 }

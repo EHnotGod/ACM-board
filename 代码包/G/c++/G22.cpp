@@ -1,54 +1,29 @@
 #include <iostream>
-#include <cstring>
 #include <algorithm>
-#include <cmath>
-#include <unordered_map>
+#include <vector>
 using namespace std;
 
-typedef long long LL;
-
-LL gcd(LL a, LL b){
-  return b==0?a:gcd(b,a%b);
-}
-LL exbsgs(LL a, LL b, LL p){
-  a %= p; b %= p;
-  if(b==1||p==1)return 0;//x=0
-
-  LL d, k=0, A=1;
-  while(true){
-    d = gcd(a,p);
-    if(d==1) break;
-    if(b%d) return -1; //无解
-    k++; b/=d; p/=d;
-    A = A*(a/d)%p; //求a^k/D
-    if(A==b) return k;
-  }
-
-  LL m=ceil(sqrt(p));
-  LL t = b;
-  unordered_map<int,int> hash;
-  hash[b] = 0;
-  for(int j = 1; j < m; j++){
-    t = t*a%p; //求b*a^j
-    hash[t] = j;
-  }
-  LL mi = 1;
-  for(int i = 1; i <= m; i++)
-    mi = mi*a%p; //求a^m
-  t = A;
-  for(int i=1; i <= m; i++){
-    t = t*mi%p; //求(a^m)^i
-    if(hash.count(t))
-      return i*m-hash[t]+k;
-  }
-  return -1; //无解
-}
 int main(){
-  LL a, p, b;
-  while((scanf("%lld%lld%lld",&a,&p,&b)!=EOF)&&a){
-    LL res = exbsgs(a, b, p);
-    if(res == -1) puts("No Solution");
-    else printf("%lld\n",res);
-  }
-  return 0;
+  int n,m; cin>>n>>m;
+  if(m>n){cout<<0; return 0;}
+  using Digits=vector<int>; //十进制低位在前，位数随进位增长
+  vector<vector<Digits>> S;
+  S.assign(n+1,vector<Digits>(m+1));
+  S[0][0]={1};
+  for(int i=1;i<=n;i++)
+    for(int j=1;j<=min(i,m);j++){
+      const auto& a=S[i-1][j-1];
+      const auto& b=S[i-1][j];
+      auto& cur=S[i][j];
+      cur.assign(max(a.size(),b.size()),0);
+      int carry=0;
+      for(size_t k=0;k<cur.size();k++){
+        int value=carry+(k<a.size()?a[k]:0)+j*(k<b.size()?b[k]:0);
+        cur[k]=value%10;
+        carry=value/10;
+      }
+      while(carry){cur.push_back(carry%10); carry/=10;}
+    }
+  if(S[n][m].empty()) cout<<0;
+  else for(auto it=S[n][m].rbegin();it!=S[n][m].rend();++it) cout<<*it;
 }

@@ -1,26 +1,41 @@
 #include <iostream>
-#include <cstring>
-#include <algorithm>
+#include <vector>
 using namespace std;
 
-const int N=50005;
-struct node{
-  int w,s;
-  bool operator<(node &t){
-    return w+s<t.w+t.s;
-  }
-}a[N];
+struct fun {
+    int k, a, b;
+};
 
-int main(){
-  int n; cin>>n;
-  for(int i=1; i<=n; i++)
-    cin>>a[i].w>>a[i].s;
-  sort(a+1,a+n+1);
-
-  int res=-2e9, t=0;
-  for(int i=1; i<=n; i++){
-    res=max(res,t-a[i].s);
-    t+=a[i].w;
-  }
-  cout<<res<<endl;
+long long getSum(vector<fun>& f, long long x) {
+    long long ans = 0;
+    for (fun& fi : f) {
+        ans += abs(fi.k * x + fi.a) + fi.b;
+    }
+    return ans;
 }
+
+int main() {
+    int t, n, l, r;
+    cin >> t;
+    while (t--) {
+        cin >> n >> l >> r;
+        vector<fun> f(n);
+        for (int i = 0; i < n; ++i) {
+            cin >> f[i].k >> f[i].a >> f[i].b;
+        }
+        while (l + 2 <= r) {
+            int diff = (r - l) / 3;
+            int mid1 = l + diff;
+            int mid2 = r - diff;
+            long long sum1 = getSum(f, mid1);
+            long long sum2 = getSum(f, mid2);
+            if (sum1 <= sum2) {
+                r = mid2 - 1;
+            } else {
+                l = mid1 + 1;
+            }
+        }
+        cout << min(getSum(f, l), getSum(f, r)) << endl;
+    }
+}
+// 64 位输出请用 printf("%lld")

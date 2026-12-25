@@ -1,52 +1,45 @@
-// 树链剖分 O(mlogn)
-#include <iostream>
-#include <cstring>
-#include <algorithm>
-#include <vector>
+// Tarjan算法 O(n+m)
+#include<bits/stdc++.h>
 using namespace std;
 
-const int N=500010;
-int n,m,s,a,b;
-vector<int> e[N];
-int fa[N],son[N],dep[N],siz[N],top[N];
+int n,m,a,b,ans;
+vector<vector<int>> e;
+vector<int> dfn,low,stk,ins,scc,siz;
+int tim,top,cnt;
 
-void dfs1(int u,int f){ //搞fa,son,dep
-  fa[u]=f;siz[u]=1;dep[u]=dep[f]+1;
-  for(int v:e[u]){
-    if(v==f) continue;
-    dfs1(v,u);
-    siz[u]+=siz[v];
-    if(siz[son[u]]<siz[v])son[u]=v;
+void tarjan(int x){
+  dfn[x]=low[x]=++tim; //时间戳 追溯值
+  stk[++top]=x,ins[x]=1;
+  for(int y:e[x]){
+    if(!dfn[y]){ //若y尚未访问
+      tarjan(y);
+      low[x]=min(low[x],low[y]); //因y是儿子
+    }
+    else if(ins[y]) //若y已访问且在栈中
+      low[x]=min(low[x],dfn[y]); //因y是祖先或左子树点
   }
-}
-void dfs2(int u,int t){ //搞top
-  top[u]=t;  //记录链头
-  if(!son[u]) return; //无重儿子
-  dfs2(son[u],t);     //搜重儿子
-  for(int v:e[u]){
-    if(v==fa[u]||v==son[u])continue;
-    dfs2(v,v); //搜轻儿子
+
+  if(dfn[x]==low[x]){ //若x是SCC的根
+    ++cnt;
+    while(1){
+      int y=stk[top--]; ins[y]=0;
+      scc[y]=cnt; //SCC的编号
+      ++siz[cnt]; //SCC的大小
+      if(y==x) break;
+    }
   }
-}
-int lca(int u,int v){
-  while(top[u]!=top[v]){
-    if(dep[top[u]]<dep[top[v]])swap(u,v);
-    u=fa[top[u]];
-  }
-  return dep[u]<dep[v]?u:v;
 }
 int main(){
-  scanf("%d%d%d",&n,&m,&s);
-  for(int i=1; i<n; i++){
-    scanf("%d%d",&a,&b);
-    e[a].push_back(b);
-    e[b].push_back(a);
-  }
-  dfs1(s,0);
-  dfs2(s,s);
-  while(m--){
-    scanf("%d%d",&a,&b);
-    printf("%d\n",lca(a,b));
-  }
-  return 0;
+  ios::sync_with_stdio(0),cin.tie(0),cout.tie(0);
+  cin>>n>>m;
+  e.assign(n+1,{});
+  dfn.assign(n+1,0); low.assign(n+1,0); stk.assign(n+1,0);
+  ins.assign(n+1,0); scc.assign(n+1,0); siz.assign(n+1,0);
+  while(m--)
+    cin>>a>>b, e[a].push_back(b);
+  for(int i=1;i<=n;i++) //可能不连通
+    if(!dfn[i]) tarjan(i);
+  for(int i=1;i<=cnt;i++)
+     if(siz[i]>1) ans++;
+  cout<<ans;
 }

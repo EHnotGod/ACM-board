@@ -1,25 +1,35 @@
-// 分组背包 朴素算法
-#include<iostream>
-#include<cstring>
+#include <bits/stdc++.h>
 using namespace std;
-
-const int N=110;
-int v[N][N],w[N][N],s[N];
-// v[i,j]:第i组第j个物品的体积 s[i]:第i组物品的个数
-int f[N][N];
-// f[i,j]:前i组物品，能放入容量为j的背包的最大值
-
-int main(){
-  int n,V; cin>>n>>V;
-  for(int i=1;i<=n;i++){
-    cin>>s[i];
-    for(int j=1;j<=s[i];j++) cin>>v[i][j]>>w[i][j];
-  }
-
-  for(int i=1;i<=n;i++)     //物品组
-  for(int j=1;j<=V;j++)     //体积
-  for(int k=0;k<=s[i];k++)  //同组内的物品只能选一个
-    if(j>=v[i][k]) f[i][j]=max(f[i][j],f[i-1][j-v[i][k]]+w[i][k]);
-
-  cout<<f[n][V];
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<vector<int>> s(n, vector<int>(n));
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            cin >> s[i][j];
+        }
+    }
+    const int INF = 1e9;  // 比较大的数即可
+    vector<vector<int>> dp(1 << n, vector<int>(n, INF));
+    dp[1][0] = 0; // 只访问了点0，最后停在0
+    for (int mask = 0; mask < (1 << n); mask++) {
+        for (int j = 0; j < n; j++) {
+            if (mask & (1 << j)) { // j在集合中
+                for (int k = 0; k < n; k++) {
+                    if ((mask & (1 << k)) && k != j) {
+                        dp[mask][j] = min(dp[mask][j],
+                                          dp[mask ^ (1 << j)][k] + s[k][j]);
+                    }
+                }
+            }
+        }
+    }
+    int ans = INF;
+    for (int j = 1; j < n; j++) {
+        ans = min(ans, dp[(1 << n) - 1][j] + s[j][0]);
+    }
+    cout << ans << "\n";
+    return 0;
 }

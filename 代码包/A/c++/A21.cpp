@@ -1,45 +1,27 @@
-#include<iostream>
-#include<cstdio>
-#include<algorithm>
+#include <vector>
+#include <cstdio>
+#include <queue>
 using namespace std;
 
-#define N 20005
-struct line{    //线段
-  int l,r;
-  bool operator<(line &t){
-    return l<t.l;
-  }
-}a[N];
-int n,st,ed,sum;
-//a[] 存储每条线段的起点,终点
-//st  存储合并区间的起点
-//ed  存储合并区间的终点
-//sum 存储合并区间的长度
+priority_queue<pair<int,int>,
+       vector<pair<int,int>>,
+       greater<pair<int,int>>>q;
+//id[i]: 记录b[i]的搭档的下标
+//q: 小根堆，存储<两数和,组的下标>
 
 int main(){
-  scanf("%d",&n);
-  for(int i=1;i<=n;i++)
-    cin>>a[i].l>>a[i].r;
-  sort(a+1,a+n+1); //按起点排序
-
-  st=a[1].l; ed=a[1].r;
-  sum+=a[1].r-a[1].l;
-  for(int i=2; i<=n; i++){
-    if(a[i].l<=ed){
-      if(a[i].r<ed) //覆盖
-        continue;
-      else {        //重叠
-        st=ed;
-        ed=a[i].r;
-        sum+=ed-st;
-      }
-    }
-    else{           //相离
-      st=a[i].l;
-      ed=a[i].r;
-      sum+=ed-st;
-    }
+  int n; scanf("%d",&n);
+  vector<int> a(n+1),b(n+1),id(n+1);
+  for(int i=1; i<=n; i++) scanf("%d",&a[i]);
+  for(int i=1; i<=n; i++){
+    scanf("%d",&b[i]);
+    id[i]=1;
+    q.push({a[1]+b[i],i});
   }
-  cout<<sum<<endl;
+  for(int j=0;j<n;j++){
+    printf("%d ",q.top().first);
+    int i=q.top().second; q.pop();
+    if(++id[i]<=n) q.push({a[id[i]]+b[i],i});
+  }
   return 0;
 }

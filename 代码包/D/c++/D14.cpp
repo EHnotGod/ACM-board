@@ -1,42 +1,43 @@
-// Tarjan算法 O(n+m)
 #include<bits/stdc++.h>
 using namespace std;
 
-const int N=10010;
-int n,m,a,b,ans;
-vector<int> e[N];
-int dfn[N],low[N],tim,stk[N],ins[N],top,scc[N],siz[N],cnt;
+int n,m,a,b;
+vector<vector<int>> e;
+vector<int> to; //邻接表保存边编号，to[id] 保存终点
+vector<pair<int,int>> bri;
+vector<int> dfn,low;
+int tim;
 
-void tarjan(int x){
-  dfn[x]=low[x]=++tim; //时间戳 追溯值
-  stk[++top]=x,ins[x]=1;
-  for(int y:e[x]){
-    if(!dfn[y]){ //若y尚未访问
-      tarjan(y);
-      low[x]=min(low[x],low[y]); //因y是儿子
-    }
-    else if(ins[y]) //若y已访问且在栈中
-      low[x]=min(low[x],dfn[y]); //因y是祖先或左子树点
-  }
+void add_edge(int a,int b){
+  int id=static_cast<int>(to.size());
+  e[a].push_back(id); to.push_back(b);
+  e[b].push_back(id+1); to.push_back(a);
+}
 
-  if(dfn[x]==low[x]){ //若x是SCC的根
-    ++cnt;
-    while(1){
-      int y=stk[top--]; ins[y]=0;
-      scc[y]=cnt; //SCC的编号
-      ++siz[cnt]; //SCC的大小
-      if(y==x) break;
+void tarjan(int x,int in_edge){
+  dfn[x]=low[x]=++tim;
+  for(int id:e[x]){
+    if(in_edge!=-1&&id==(in_edge^1)) continue; //只跳过反向树边
+    int y=to[id];
+    if(!dfn[y]){ //若y未访问
+      tarjan(y,id);
+      low[x]=min(low[x],low[y]);
+      if(low[y]>dfn[x]) bri.push_back({min(x,y),max(x,y)});
     }
+    else
+      low[x]=min(low[x],dfn[y]);
   }
 }
 int main(){
-  ios::sync_with_stdio(0),cin.tie(0),cout.tie(0);
+  ios::sync_with_stdio(false); cin.tie(nullptr);
   cin>>n>>m;
-  while(m--)
-    cin>>a>>b, e[a].push_back(b);
-  for(int i=1;i<=n;i++) //可能不连通
-    if(!dfn[i]) tarjan(i);
-  for(int i=1;i<=cnt;i++)
-     if(siz[i]>1) ans++;
-  cout<<ans;
+  e.assign(n+1,{}); dfn.assign(n+1,0); low.assign(n+1,0);
+  to.reserve(2*m);
+  for(int i=0;i<m;i++){
+    cin>>a>>b;
+    add_edge(a,b);
+  }
+  for(int i=1;i<=n;i++) if(!dfn[i])tarjan(i,-1);
+  sort(bri.begin(),bri.end());
+  for(auto [x,y]:bri) cout<<x<<" "<<y<<"\n";
 }

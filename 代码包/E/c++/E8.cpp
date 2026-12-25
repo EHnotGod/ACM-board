@@ -1,20 +1,28 @@
-// 逆序枚举，优化空间#include <iostream>
-#include <cstring>
-#include <algorithm>
+#include <iostream>
+#include <vector>
 using namespace std;
 
-const int N=3410,M=13000;
-int n, m;
-int v[N],w[N],f[M];
 
 int main(){
-  scanf("%d%d",&n,&m);
-  for(int i=1; i<=n; i++)
-    scanf("%d%d",&v[i],&w[i]);  //费用，价值
-
-  for(int i=1; i<=n; i++)       //枚举物品
-    for(int j=m; j>=v[i]; j--)  //枚举体积
-      f[j]=max(f[j],f[j-v[i]]+w[i]);
-
-  printf("%d\n",f[m]);
+  int n, m, v, w, s;
+  scanf("%d %d", &n, &m);
+  vector<int> f; f.assign(m + 1, 0);
+  for(int i=1; i<=n; i++){  //枚举物品种类
+    scanf("%d%d%d",&v,&w,&s);
+    if(s!=0){               //01背包或多重背包
+      if(s==-1) s=1;
+      int num=min(s,m/v);
+      for(int k=1; num>0; k<<=1){
+        if(k>num) k=num;
+        num-=k;
+        for(int j=m; j>=v*k; j--)
+          f[j]=max(f[j],f[j-v*k]+w*k);
+      }
+    }
+    else{                   //完全背包
+      for(int j=v; j<=m; j++)
+        f[j]=max(f[j],f[j-v]+w);
+    }
+  }
+  printf("%d\n", f[m]);
 }

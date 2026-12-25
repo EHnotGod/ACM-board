@@ -1,28 +1,42 @@
-// 不超背包容量的方案数
-#include<iostream>
-#include<cstring>
+#include <bits/stdc++.h>
 using namespace std;
 
-const int N=1010, mod=1e9+7;
-int f[N],c[N];
-// f[i]表示背包容量为i时最优选法的总价值
-// c[i]表示背包容量为i时最优选法的方案数
+vector<vector<int>> f; //f[i][j]表示一共有i位，且最高位数字为j的Windy数的个数
 
-int main(){
-  int n, m, v, w;
-  scanf("%d%d", &n, &m);
-  for(int i=0;i<=m;i++) c[i]=1;
+void init(int digits){  //预处理Windy数的个数
+  f.assign(digits + 1, vector<int>(10, 0));
+  for(int i=0; i<=9; i++) f[1][i]=1;  //一位数
+  for(int i=2; i<=digits; i++)        //阶段：枚举位数
+    for(int j=0; j<=9; j++)     //状态：枚举第i位
+      for(int k=0; k<=9; k++)   //决策：枚举第i-1位
+        if(abs(k-j)>=2) f[i][j]+=f[i-1][k];
+}
+int dp(int x){
+  if(x<=0) return 0;                //特判，x==0返回0
+  vector<int> a(1, 0);
+  int cnt = 0;
+  while(x) a.push_back(x%10), ++cnt, x/=10;  //把每一位抠出来存入数组
 
-  for(int i=1; i<=n; i++){    //枚举物品
-    scanf("%d%d",&v,&w);
-    for(int j=m; j>=v; j--){  //枚举体积
-      if(f[j-v]+w>f[j]){      //装新物品总价值更大
-        f[j]=f[j-v]+w;
-        c[j]=c[j-v];
-      }
-      else if(f[j-v]+w==f[j]) //装新物品总价值相等
-        c[j]=(c[j]+c[j-v])%mod;
-    }
+  int res=0, last=-2;             //last表示上一位数字
+  for(int i=cnt; i>=1; --i){      //从高位到低位枚举
+    int now = a[i];               //now表示当前位数字
+    for(int j=(i==cnt); j<now; ++j)     //最高位从1开始
+      if(abs(j-last)>=2) res+=f[i][j];  //累加答案
+
+    if(abs(now-last)<2) break;  //不满足定义，break
+    last = now;                 //更新last
+    if(i==1) res++;             //特判，走到a1的情况
   }
-  printf("%d\n",c[m]);
+
+  for(int i=1; i<cnt; i++)      //答案小于cnt位的
+    for(int j=1; j<=9; j++)
+      res += f[i][j];
+  return res;
+}
+int main(){
+  int l,r;
+  cin>>l>>r;
+  init(to_string(r).size());
+  cout<<dp(r)-dp(l-1);
+  return 0;
 }

@@ -1,29 +1,31 @@
-#include<iostream>
-#include<cstring>
+// 单调队列优化区间最大值转移，O(n)
+#include <bits/stdc++.h>
 using namespace std;
 
-const int N = 1010;
-int v[N],w[N];
-int f[N][N],p[N][N];
-
-int main(){
-  int n,m; cin>>n>>m;
-  for(int i=1; i<=n; i++) cin>>v[i]>>w[i];
-
-  for(int i=n; i>=1; i--)   //逆序取物
-  for(int j=0; j<=m; j++){  //枚举体积
-    f[i][j]=f[i+1][j];
-    p[i][j]=j;              //记录路径列
-    if(j>=v[i])
-      f[i][j]=max(f[i][j],f[i+1][j-v[i]]+w[i]);
-    if(j>=v[i] && f[i][j]==f[i+1][j-v[i]]+w[i])
-      p[i][j]=j-v[i];
-  }
-
-  int j=m;
-  for(int i=1; i<=n; i++)
-    if(p[i][j]<j){
-      printf("%d ",i);
-      j=p[i][j];
+int main() {
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  int n,L,R;
+  cin >> n >> L >> R;
+  vector<int> a,q;
+  vector<long long> f;
+  a.assign(n+1,0);
+  q.assign(n+1,0);
+  const long long NEG=-(1LL<<60);
+  f.assign(n+1,NEG);
+  for (int i=0; i<=n; ++i) cin >> a[i];
+  f[0]=a[0];
+  int h=0,t=0;
+  for (int i=1; i<=n; ++i) {
+    int j=i-L; //新进入候选区间的状态
+    if (j>=0 && f[j]!=NEG) {
+      while (h<t && f[q[t-1]]<=f[j]) --t;
+      q[t++]=j;
     }
+    while (h<t && q[h]<i-R) ++h;
+    if (h<t) f[i]=f[q[h]]+a[i];
+  }
+  long long ans=NEG;
+  for (int i=max(0,n-R+1); i<=n; ++i) ans=max(ans,f[i]);
+  cout << ans << '\n';
 }

@@ -1,19 +1,24 @@
-//二维费用 01背包
-#include <iostream>
+#include<iostream>
+#include<cstring>
+#include <array>
+#include <vector>
 using namespace std;
 
-int f[110][110];
-// f[j,k]:前i个物品，体积≤j，重量≤k 的最大价值
 
 int main(){
-  int n, V, W;    //物品 容量 承重
-  int v, w, val;  //体积 重量 价值
-  cin>>n>>V>>W;
-  for(int i=1; i<=n; i++){  //物品
-    cin>>v>>w>>val;
-    for(int j=V; j>=v; j--) //体积
-    for(int k=W; k>=w; k--) //重量
-      f[j][k]=max(f[j][k],f[j-v][k-w]+val);
+  int n, k; cin >> n >> k;
+  vector<int> w; w.assign(n + 1, 0);
+  vector<vector<array<int, 2>>> f;
+  f.assign(n + 1, vector<array<int, 2>>(k + 1, {0, 0}));
+  for(int i=1; i<=n; i++) cin >> w[i];
+
+  for(int j=0; j<=k; j++) f[0][j][1]=-1e6;
+
+  for(int i=1; i<=n; i++)
+  for(int j=1; j<=k; j++){
+    f[i][j][0]=max(f[i-1][j][0], f[i-1][j][1]+w[i]);
+    f[i][j][1]=max(f[i-1][j][1], f[i-1][j-1][0]-w[i]);
   }
-  cout<<f[V][W];
+
+  cout << f[n][k][0];
 }

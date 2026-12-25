@@ -1,72 +1,32 @@
-// Luogu P3376 【模板】网络最大流
-#include <iostream>
-#include <cstring>
-#include <algorithm>
-#include <queue>
-#define LL long long
-#define N 10010
-#define M 200010
+// 树的重心 树形DP O(n)
+#include<bits/stdc++.h>
 using namespace std;
 
-int n,m,S,T;
-struct edge{LL v,c,ne;}e[M];
-int h[N],idx=1; //从2,3开始配对
-int d[N],cur[N];
+int n,cnt=1e9;
+vector<int> siz,f;
+vector<vector<int>> e;
+vector<int> g;
 
-void add(int a,int b,int c){
-  e[++idx]={b,c,h[a]};
-  h[a]=idx;
-}
-bool bfs(){ //对点分层，找增广路
-  memset(d,0,sizeof d);
-  queue<int>q;
-  q.push(S); d[S]=1;
-  while(q.size()){
-    int u=q.front(); q.pop();
-    for(int i=h[u];i;i=e[i].ne){
-      int v=e[i].v;
-      if(d[v]==0 && e[i].c){
-        d[v]=d[u]+1;
-        q.push(v);
-        if(v==T)return true;
-      }
-    }
+void dfs(int u,int fa){
+  siz[u]=1;
+  for(auto v:e[u]){
+    if(v==fa) continue;
+    dfs(v,u);
+    f[u]=max(f[u],siz[v]); //u的最大子树
+    siz[u]+=siz[v];
   }
-  return false;
-}
-LL dfs(int u, LL mf){ //多路增广
-  if(u==T) return mf;
-  LL sum=0;
-  for(int i=cur[u];i;i=e[i].ne){
-    cur[u]=i; //当前弧优化
-    int v=e[i].v;
-    if(d[v]==d[u]+1 && e[i].c){
-      LL f=dfs(v,min(mf,e[i].c));
-      e[i].c-=f;
-      e[i^1].c+=f; //更新残留网
-      sum+=f; //累加u的流出流量
-      mf-=f;  //减少u的剩余流量
-      if(mf==0)break;//余量优化
-    }
-  }
-  if(sum==0) d[u]=0; //残枝优化
-  return sum;
-}
-LL dinic(){ //累加可行流
-  LL flow=0;
-  while(bfs()){
-    memcpy(cur, h, sizeof h);
-    flow+=dfs(S,1e9);
-  }
-  return flow;
+  f[u]=max(f[u],n-siz[u]); //删除u后的最大连通块
+  cnt=min(cnt,f[u]);       //最大块最小化
 }
 int main(){
-  int a,b,c;
-  scanf("%d%d%d%d",&n,&m,&S,&T);
-  while(m -- ){
-    scanf("%d%d%d",&a,&b,&c);
-    add(a,b,c); add(b,a,0);
+  scanf("%d",&n);
+  e.assign(n+1,{}); siz.assign(n+1,0); f.assign(n+1,0);
+  for(int i=1,a,b;i<n;i++){
+    scanf("%d%d",&a,&b);
+    e[a].push_back(b);
+    e[b].push_back(a);
   }
-  printf("%lld\n",dinic());
-  return 0;
+  dfs(1,0);
+  for(int i=1;i<=n;i++) if(f[i]==cnt) g.push_back(i);
+  for(int v:g) printf("%d ",v);
 }

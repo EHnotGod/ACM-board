@@ -1,27 +1,27 @@
-#include <cstdio>
-#include <queue>
+#include <vector>
+#include <iostream>
+#include <cstring>
+#include <algorithm>
 using namespace std;
 
-const int N=100005;
-int a[N],b[N],id[N];
-priority_queue<pair<int,int>,
-       vector<pair<int,int>>,
-       greater<pair<int,int>>>q;
-//id[i]: 记录b[i]的搭档的下标
-//q: 小根堆，存储<两数和,组的下标>
+struct node{
+  int w,s;
+  bool operator<(const node &t) const{
+    return w+s<t.w+t.s;
+  }
+};
 
 int main(){
-  int n; scanf("%d",&n);
-  for(int i=1; i<=n; i++) scanf("%d",&a[i]);
+  int n; cin>>n;
+  vector<node> a(n+1);
+  for(int i=1; i<=n; i++)
+    cin>>a[i].w>>a[i].s;
+  sort(a.begin()+1,a.end());
+
+  int res=-2e9, t=0;
   for(int i=1; i<=n; i++){
-    scanf("%d",&b[i]);
-    id[i]=1;
-    q.push({a[1]+b[i],i});
+    res=max(res,t-a[i].s);
+    t+=a[i].w;
   }
-  while(n--){
-    printf("%d ",q.top().first);
-    int i=q.top().second; q.pop();
-    q.push({a[++id[i]]+b[i],i});
-  }
-  return 0;
+  cout<<res<<endl;
 }

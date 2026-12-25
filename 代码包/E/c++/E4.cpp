@@ -1,20 +1,25 @@
+// 逆序枚举，优化空间
 #include <iostream>
 #include <cstring>
 #include <algorithm>
+#include <vector>
 using namespace std;
 
-const int N=100010;
-int n, a[N];
-int len, b[N]; //记录上升子序列
+int n, m;
 
 int main(){
-  scanf("%d", &n);
-  for(int i=0; i<n; i++) scanf("%d", &a[i]);
+  scanf("%d%d",&n,&m);
+  vector<int> v,w;
+  v.assign(n + 1, 0);
+  w.assign(n + 1, 0);
+  vector<int> f;
+  f.assign(m + 1, 0);
+  for(int i=1; i<=n; i++)
+    scanf("%d%d",&v[i],&w[i]);  //费用，价值
 
-  b[0]=-2e9;                              //哨兵
-  for(int i=0; i<n; i++)
-    if(b[len]<a[i]) b[++len]=a[i];        //新数大于队尾数，则插入队尾
-    else *lower_bound(b,b+len,a[i])=a[i]; //替换第一个大于等于a[i]的数(贪心)
+  for(int i=1; i<=n; i++)       //枚举物品
+    for(int j=m; j>=v[i]; j--)  //枚举体积
+      f[j]=max(f[j],f[j-v[i]]+w[i]);
 
-  printf("%d\n", len);
+  printf("%d\n",f[m]);
 }

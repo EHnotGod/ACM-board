@@ -1,22 +1,21 @@
-#include <iostream>
-#include <cstring>
-#include <algorithm>
-#include <cmath>
+#include <vector>
+#include <cstdio>
 using namespace std;
 
-int f[100005][22];
+int main() {
+    int n;
+    scanf("%d", &n);
+    vector<int> a(n+1),f(n+1),stk(n+1);
+    for (int i = 1; i <= n; i++) scanf("%d", &a[i]);
 
-int main(){
-  int n,m; scanf("%d%d",&n,&m);
+    int top = 0;
+    // 从右往左，维护单调递减栈，求每个位置右边第一个更大元素的下标
+    for (int i = n; i >= 1; i--) {
+        while (top && a[stk[top]] <= a[i]) top--;  // 弹出所有不大于 a[i] 的元素
+        f[i] = top ? stk[top] : 0;                // 栈顶即答案，空栈则为 0
+        stk[++top] = i;                            // 当前下标入栈
+    }
 
-  for(int i=1;i<=n;i++) scanf("%d",&f[i][0]);
-  for(int j=1;j<=20;j++) //枚举区间长度
-    for(int i=1;i+(1<<j)-1<=n;i++) //枚举起点
-      f[i][j]=max(f[i][j-1],f[i+(1<<(j-1))][j-1]);
-
-  for(int i=1,l,r;i<=m;i++){
-    scanf("%d%d",&l,&r);
-    int k=log2(r-l+1); //区间长度的指数
-    printf("%d\n",max(f[l][k],f[r-(1<<k)+1][k]));
-  }
+    for (int i = 1; i <= n; i++) printf("%d ", f[i]);
+    return 0;
 }

@@ -1,49 +1,82 @@
-#include<bits/stdc++.h>
+// Luogu P3381 【模板】最小费用最大流
+#include <iostream>
+#include <algorithm>
+#include <limits>
+#include <queue>
+#include <vector>
 using namespace std;
 
-const int N=500010,M=4000010;
-int n,m,a,b;
-int h[N],to[M],ne[M],idx=1;
-void add(int a,int b){
-  to[++idx]=b,ne[idx]=h[a],h[a]=idx;
-}
-int dfn[N],low[N],tim,stk[N],top,dcc[N],siz[N],cnt,bri[M];
-vector<int> d[N];
+using LL = long long;
+const LL INF = numeric_limits<LL>::max() / 4;
+int n, m, S, T;
+struct Edge { int to; LL cap, cost; };
+vector<Edge> e;
+vector<vector<int>> g;
+vector<LL> d,mf;
+LL flow,cost;
+vector<int> pre;
+vector<bool> vis;
 
-void tarjan(int x,int ine){
-  dfn[x]=low[x]=++tim;stk[++top]=x;
-  for(int i=h[x];i;i=ne[i]){
-    int y=to[i];
-    if(!dfn[y]){
-      tarjan(y,i);
-      low[x]=min(low[x],low[y]);
-      if(low[y]<dfn[x]) bri[i]=bri[i^1]=1;
+void add(int a, int b, LL cap, LL w) {
+  int id = static_cast<int>(e.size());
+  e.push_back({b, cap, w});
+  e.push_back({a, 0, -w});
+  g[a].push_back(id);
+  g[b].push_back(id ^ 1);
+}
+bool spfa() {
+  fill(d.begin(), d.end(), INF);
+  fill(mf.begin(), mf.end(), 0);
+  fill(vis.begin(), vis.end(), false);
+  queue<int> q;
+  q.push(S);
+  d[S] = 0;
+  mf[S] = INF;
+  vis[S] = true;
+  while (!q.empty()) {
+    int u = q.front(); q.pop();
+    vis[u] = false;
+    for (int id : g[u]) {
+      int v = e[id].to;
+      if (e[id].cap > 0 && d[v] > d[u] + e[id].cost) {
+        d[v] = d[u] + e[id].cost;
+        pre[v] = id;
+        mf[v] = min(mf[u], e[id].cap);
+        if (!vis[v]) {
+          q.push(v);
+          vis[v] = true;
+        }
+      }
     }
-    else if(i!=(ine^1)) low[x]=min(low[x],dfn[y]);
   }
-
-  if(dfn[x]==low[x]){
-    ++cnt;
-    while(1){
-      int y=stk[top--];
-      // dcc[y]=cnt;
-      siz[cnt]++;
-      d[cnt].push_back(y);
-      if(x==y) break;
+  return mf[T] > 0;
+}
+void EK() {
+  while (spfa()) {
+    for (int v = T; v != S; ) {
+      int id = pre[v];
+      e[id].cap -= mf[T];
+      e[id ^ 1].cap += mf[T];
+      v = e[id ^ 1].to;
     }
+    flow += mf[T];
+    cost += mf[T] * d[T];
   }
 }
-int main(){
-  ios::sync_with_stdio(0),cin.tie(0),cout.tie(0);
-  cin>>n>>m;
-  while(m--){
-    cin>>a>>b;add(a,b);add(b,a);
+int main() {
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m >> S >> T;
+  g.assign(n + 1, {});
+  d.assign(n + 1, 0); mf.assign(n + 1, 0);
+  pre.assign(n + 1, 0); vis.assign(n + 1, false);
+  for (int i = 0; i < m; ++i) {
+    int a, b;
+    LL cap, w;
+    cin >> a >> b >> cap >> w;
+    add(a, b, cap, w);
   }
-  for(int i=1;i<=n;i++)if(!dfn[i])tarjan(i,0);
-  cout<<cnt<<"\n";
-  for(int i=1;i<=cnt;i++){
-    cout<<siz[i]<<" ";
-    for(int j:d[i]) cout<<j<<" ";
-    cout<<"\n";
-  }
+  EK();
+  cout << flow << ' ' << cost << '\n';
+  return 0;
 }

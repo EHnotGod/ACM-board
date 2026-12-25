@@ -1,42 +1,43 @@
-// Luogu P3366 【模板】最小生成树
-#include <iostream>
-#include <cstring>
-#include <algorithm>
-#include <vector>
-#define inf 1e9
+// 倍增法 O(nlogn)
+#include<bits/stdc++.h>
 using namespace std;
 
-int n,m,a,b,c,ans,cnt;
-const int N=5010;
-struct edge{int v,w;};
-vector<edge> e[N];
-int d[N], vis[N];
+int n,m,s,LOG;
+vector<vector<int>> e;
+vector<vector<int>> f;
+vector<int> dep;
 
-bool prim(int s){
-  for(int i=0;i<=n;i++)d[i]=inf;
-  d[s]=0;
-  for(int i=1;i<=n;i++){
-    int u=0;
-    for(int j=1;j<=n;j++)
-      if(!vis[j]&&d[j]<d[u]) u=j;
-    vis[u]=1; //标记u已出圈
-    ans+=d[u];
-    if(d[u]!=inf) cnt++;
-    for(auto ed : e[u]){
-      int v=ed.v, w=ed.w;
-      if(d[v]>w) d[v]=w;
-    }
-  }
-  return cnt==n;
+void dfs(int u,int fa){
+  f[u][0]=fa; dep[u]=dep[fa]+1;
+  for(int i=1;i<LOG;i++) //u的2,4,8...祖先
+    f[u][i]=f[f[u][i-1]][i-1];
+  for(int v:e[u])
+    if(v!=fa) dfs(v,u);
+}
+int lca(int u,int v){
+  if(dep[u]<dep[v]) swap(u,v);
+  for(int i=LOG-1;~i;i--) //u先大步后小步向上跳，直到与v同层
+    if(dep[f[u][i]]>=dep[v]) u=f[u][i];
+  if(u==v) return v;
+  for(int i=LOG-1;~i;i--) //u,v一起向上跳，直到lca的下面
+    if(f[u][i]!=f[v][i]) u=f[u][i],v=f[v][i];
+  return f[u][0];
 }
 int main(){
-  cin>>n>>m;
-  for(int i=0; i<m; i++){
-    cin>>a>>b>>c;
-    e[a].push_back({b,c});
-    e[b].push_back({a,c});
+  scanf("%d%d%d",&n,&m,&s);
+  LOG=1;
+  while((1LL<<LOG)<=n) ++LOG;
+  e.assign(n+1,{});
+  f.assign(n+1,vector<int>(LOG,0));
+  dep.assign(n+1,0);
+  for(int i=1,a,b; i<n; i++){
+    scanf("%d%d",&a,&b);
+    e[a].push_back(b);
+    e[b].push_back(a);
   }
-  if(!prim(1))puts("orz");
-  else printf("%d\n",ans);
-  return 0;
+  dfs(s,0);
+  for(int i=0,a,b;i<m;i++){
+    scanf("%d%d",&a,&b);
+    printf("%d\n",lca(a,b));
+  }
 }

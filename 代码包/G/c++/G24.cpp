@@ -1,53 +1,43 @@
-#include<iostream>
-#include<cstdio>
-#include<cmath>
-#define LL long long
+#include <iostream>
+#include <cstring>
+#include <algorithm>
+#include <cmath>
+#include <vector>
 using namespace std;
 
-const int N=405,P=1e9+7;
-int n;
-LL a[N][N<<1];
+struct Point{double x,y;};
+vector<Point> p,s;
+int n,top;
 
-LL quickpow(LL a, LL b){
-  LL ans = 1;
-  while(b){
-    if(b & 1) ans = ans*a%P;
-    a = a*a%P;
-    b >>= 1;
-  }
-  return ans;
+double cross(Point a,Point b,Point c){ //叉积
+  return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 }
-bool Gauss_Jordan(){
-  for(int i=1;i<=n;++i){ //枚举主元的行列
-    int r = i;
-    for(int k=i; k<=n; ++k) //找非0行
-      if(a[k][i]) {r=k; break;}
-    if(r!=i) swap(a[r],a[i]); //换行
-    if(!a[i][i]) return 0;
-
-    int x=quickpow(a[i][i],P-2); //求逆元
-    for(int k=1; k<=n; ++k){ //对角化
-      if(k == i) continue;
-      int t=a[k][i]*x%P;
-      for(int j=i; j<=2*n; ++j)
-        a[k][j]=((a[k][j]-t*a[i][j])%P+P)%P;
-    }
-    for(int j=1; j<=2*n; ++j) //除以主元
-      a[i][j]=(a[i][j]*x%P);
+double dis(Point a,Point b){ //距离
+  return sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y));
+}
+bool cmp(Point a, Point b){ //比较
+  return a.x!=b.x ? a.x<b.x : a.y<b.y;
+}
+double Andrew(){
+  sort(p.begin()+1,p.end(),cmp); //排序
+  for(int i=1; i<=n; i++){ //下凸包
+    while(top>1&&cross(s[top-1],s[top],p[i])<=0)top--;
+    s[++top]=p[i];
   }
-  return 1;
+  int t=top;
+  for(int i=n-1; i>=1; i--){ //上凸包
+    while(top>t&&cross(s[top-1],s[top],p[i])<=0)top--;
+    s[++top]=p[i];
+  }
+  double res=0; //周长
+  for(int i=1; i<top; i++) res+=dis(s[i],s[i+1]);
+  return res;
 }
 int main(){
   scanf("%d",&n);
-  for(int i=1; i<=n; ++i)
-    for(int j=1; j<=n; ++j)
-      scanf("%lld",&a[i][j]),a[i][i+n]=1;
-  if(Gauss_Jordan())
-    for(int i=1; i<=n; ++i){
-      for(int j=n+1; j<=2*n; ++j)
-        printf("%lld ",a[i][j]);
-      puts("");
-    }
-  else puts("No Solution");
+  p.assign(n+1,Point{});
+  s.assign(2*n+2,Point{});
+  for(int i=1;i<=n;i++)scanf("%lf%lf",&p[i].x,&p[i].y);
+  printf("%.2lf\n", Andrew());
   return 0;
 }

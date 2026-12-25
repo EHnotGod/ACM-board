@@ -1,30 +1,50 @@
-#include <cstring>
 #include <iostream>
-#include <algorithm>
+#include <string>
+#include <vector>
+#include <unordered_map>
 using namespace std;
 
-const int N=1000010;
-int m,n;
-char S[N],P[N];
-int nxt[N];
+struct Trie{
+  vector<unordered_map<char,int>> ch;
+  vector<int> cnt;
 
+  Trie():ch(1),cnt(1,0){} //初始化根节点，按需扩容
+
+  void insert(const string& s){
+    int p=0;
+    for(char c:s){
+      auto it=ch[p].find(c);
+      if(it==ch[p].end()){
+        int next=ch.size();
+        ch[p][c]=next;
+        ch.emplace_back();
+        cnt.push_back(0);
+        p=next;
+      }
+      else p=it->second;
+      cnt[p]++;
+    }
+  }
+  int query(const string& s) const{
+    int p=0;
+    for(char c:s){
+      auto it=ch[p].find(c);
+      if(it==ch[p].end()) return 0;
+      p=it->second;
+    }
+    return cnt[p];
+  }
+};
 int main(){
-  cin>>S+1>>P+1;
-  m=strlen(S+1),n=strlen(P+1);
-
-  nxt[1]=0;
-  for(int i=2,j=0;i<=n;i++){
-    while(j && P[i]!=P[j+1]) j=nxt[j];
-    if(P[i]==P[j+1]) j++;
-    nxt[i]=j;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  int T; cin>>T;
+  while(T--){
+    int n,q; cin>>n>>q;
+    Trie trie; //每组创建独立的字典树
+    string s;
+    while(n--) cin>>s,trie.insert(s);
+    while(q--) cin>>s,cout<<trie.query(s)<<'\n';
   }
-
-  for(int i=1,j=0;i<=m;i++){
-    while(j && S[i]!=P[j+1]) j=nxt[j];
-    if(S[i]==P[j+1]) j++;
-    if(j==n) printf("%d\n",i-n+1);
-  }
-
-  for(int i=1;i<=n;i++)printf("%d ",nxt[i]);
   return 0;
 }

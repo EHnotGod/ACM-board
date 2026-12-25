@@ -1,36 +1,37 @@
 #include <iostream>
-#include <cstring>
-#include <algorithm>
+#include <vector>
 using namespace std;
 
-const int N = 100000010;
-int vis[N];        // 划掉合数
-int prim[N];       // 记录素数
-int spf[N];        // 新增：记录每个数的最小质因数
-int cnt;           // 素数个数
+vector<int> p,mu;
+vector<unsigned char> vis;
 
-void get_prim(int n){ // 线性筛法
-  for(int i = 2; i <= n; i++){
+void get_mu(int n){//筛法求莫比乌斯函数
+  mu[1] = 1;
+  for(int i=2; i<=n; i++){
     if(!vis[i]){
-      prim[++cnt] = i;
-      spf[i] = i;    // 素数的最小质因数就是自身
+      p.push_back(i);
+      mu[i] = -1;
     }
-    for(int j = 1; 1LL * i * prim[j] <= n; j++){
-      int m = i * prim[j];
+    for(int j=1; j<static_cast<int>(p.size())&&1LL*i*p[j]<=n; j++){
+      int m = i*p[j];
       vis[m] = 1;
-      spf[m] = prim[j];  // 记录 m 的最小质因数
-      if(i % prim[j] == 0) break;
+      if(i%p[j] == 0){
+        mu[m] = 0;
+        break;
+      }
+      else
+        mu[m] = -mu[i];
     }
   }
 }
-
 int main(){
-    int n, q, k;
-    scanf("%d %d", &n, &q);
-    get_prim(n);
-    while(q--){
-        scanf("%d", &k);
-        printf("%d\n", prim[k]);
-    }
-    return 0;
+  int n;
+  cin >> n;
+  p.assign(1,0);
+  vis.assign(n+1,0);
+  mu.assign(n+1,0);
+  get_mu(n);
+  for(int i=1; i<=n; i++)
+    printf("%d\n",mu[i]);
+  return 0;
 }
